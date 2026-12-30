@@ -35,7 +35,7 @@ pip install brussel
 You can read the following datasets with this package:
 
 - [Parking spaces for disabled / Parkings pour personnes handicapées][disabled_parkings] (973 locations)
-- [Public parkings / Parkings publics][park_and_rides] (27 locations)
+- [Public parkings / Parkings publics][park_and_rides]
 
 <details>
     <summary>Click here to get more details</summary>
@@ -58,13 +58,18 @@ Parameters:
 
 ### Garages
 
+Use `await client.all_garages()` for the complete public parking dataset.
+It checks the reported total and rejects empty pages, changing totals and
+missing or duplicate record IDs. A portal record ID may change on refresh.
+For a limited sample, use `await client.garages(limit=10)`.
+
 Parameters:
 
 - **limit** (default: 10) - How many results you want to retrieve.
 
 | Variable | Type | Description |
 | :------- | :--- | :---------- |
-| `garage_id` | int | The ID of the garage |
+| `garage_id` | str | The portal record ID |
 | `name` | dict(str) | The name of the garage in multiple languages |
 | `capacity` | int | The capacity of the garage |
 | `provider` | string | The organization that manages this garage |
