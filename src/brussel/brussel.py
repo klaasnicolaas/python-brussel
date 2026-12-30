@@ -137,6 +137,47 @@ class ODPBrussel:
         )
         return [Garage.from_dict(item) for item in locations["records"]]
 
+    async def all_garages(self) -> list[Garage]:
+        """Fetch all public parking records, checking the total and record IDs."""
+        garages: list[Garage] = []
+        seen: set[str] = set()
+        total: int | None = None
+        while True:
+            page = await self._request(
+                "search/",
+                params={
+                    "dataset": "bruxelles_parkings_publics",
+                    "rows": 100,
+                    "start": len(garages),
+                },
+            )
+            count = page.get("nhits")
+            records = page.get("records")
+            if (
+                type(count) is not int
+                or count <= 0
+                or (total is not None and count != total)
+                or not isinstance(records, list)
+                or not records
+                or len(garages) + len(records) > count
+            ):
+                msg = "Incomplete or changing public parking collection"
+                raise ODPBrusselError(msg)
+            total = count
+            for record in records:
+                identifier = record.get("recordid")
+                if (
+                    not isinstance(identifier, str)
+                    or not identifier.strip()
+                    or identifier in seen
+                ):
+                    msg = "Missing or duplicate public parking record ID"
+                    raise ODPBrusselError(msg)
+                seen.add(identifier)
+                garages.append(Garage.from_dict(record))
+            if len(garages) == total:
+                return garages
+
     async def close(self) -> None:
         """Close open client session."""
         if self.session and self._close_session:
